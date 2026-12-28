@@ -3,10 +3,13 @@
 ## Lệnh
 - Chạy bộ test hợp đồng: `npm test`
 - Thử app trên bản sao dữ liệu (hôm nay là 18/12/2026): `node scripts/try.js books`
+- Tìm sách theo chủ đề/tác giả: `node scripts/try.js search "lap trinh"`
+- Xem sách bạn đọc đang giữ: `node scripts/try.js reader bd04`
 - Cú pháp chạy trực tiếp: `node src/app.js <lệnh> ...` (lệnh ghi dữ liệu thì thử qua `scripts/try.js`)
 
 ## Cấu trúc thư mục
 - `src/app.js`: xử lý các lệnh, hàm `run`
+- `src/library.js`: các hàm nghiệp vụ dùng chung (`normalizeCode`, `foldText`, `availableCopies`, `formatBookLine`, `nextLoanCode`, `getOverdueLoans`)
 - `src/store.js`: đọc và ghi dữ liệu
 - `src/dates.js`: xử lý ngày, hôm nay
 - `data/`: dữ liệu thật (`data/books.json`, `data/loans.json`, `data/readers.json`)
