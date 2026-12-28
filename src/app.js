@@ -1,7 +1,7 @@
 // Thư viện câu lạc bộ đọc sách. Chạy: node src/app.js <lệnh> [tham số]
 // Hợp đồng các lệnh (kết quả in ra, câu lỗi, mã thoát): docs/contract.md.
 const { readData, writeData } = require('./store');
-const { today, addDays, formatDate } = require('./dates');
+const { today, addDays, daysBetween, formatDate } = require('./dates');
 const {
   normalizeCode,
   availableCopies,
@@ -78,10 +78,39 @@ function handleBorrow(args) {
   };
 }
 
+function handleReturn(args) {
+  const loanInput = normalizeCode(args[0]);
+  if (!loanInput.raw) {
+    return { code: 1, errors: ['Cách dùng: node src/app.js return <mã phiếu>'] };
+  }
+
+  const loans = readData('loans');
+  const loan = loans.find((item) => item.code.toUpperCase() === loanInput.key);
+  if (!loan) {
+    return { code: 1, errors: [`Không có phiếu ${loanInput.raw}`] };
+  }
+
+  if (loan.return_date !== null) {
+    return { code: 1, errors: [`Phiếu ${loan.code} đã trả ngày ${formatDate(loan.return_date)}`] };
+  }
+
+  const currentDate = today();
+  loan.return_date = currentDate;
+  writeData('loans', loans);
+
+  const lateDays = daysBetween(loan.due_date, currentDate);
+  const lateNote = lateDays > 0 ? ` (trễ ${lateDays} ngày)` : '';
+  return {
+    code: 0,
+    lines: [`Đã trả phiếu ${loan.code}: ${loan.book} của ${loan.reader}${lateNote}`],
+  };
+}
+
 function run(params) {
   const [command, ...args] = params;
   if (command === 'books') return handleBooks();
   if (command === 'borrow') return handleBorrow(args);
+  if (command === 'return') return handleReturn(args);
   return { code: 1, errors: USAGE };
 }
 
